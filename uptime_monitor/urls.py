@@ -21,4 +21,5 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('accounts/', include('django.contrib.auth.urls')),
     path('', include('monitor.urls')),
+    path('', include('django_prometheus.urls')),
 ]

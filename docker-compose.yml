@@ -1,0 +1,27 @@
+version: '3.8'
+
+volumes:
+  staticfiles:
+
+services:
+  web:
+    build: .
+    volumes:
+      - ./data:/app/data
+      - staticfiles:/app/staticfiles
+    environment:
+      - DEBUG=False
+      - SECRET_KEY=your-secret-key-here
+      - ALLOWED_HOSTS=localhost,127.0.0.1
+    depends_on:
+      - db  # если нужно, но для SQLite не обязательно
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf
+      - staticfiles:/app/staticfiles
+    depends_on:
+      - web

@@ -31,6 +31,7 @@ def add_service(request):
 def service_detail(request, service_id):
     service = get_object_or_404(Service, id=service_id, created_by=request.user)
     checks = Check.objects.filter(service=service).order_by('-timestamp')[:100]  # last 100 checks
+    has_checks = checks.exists()
     # For chart, calculate uptime over time
     # Simple: last 24 hours, hourly uptime %
     now = timezone.now()
@@ -45,6 +46,17 @@ def service_detail(request, service_id):
             total = checks_in_hour.count()
             uptime = (up_count / total) * 100
         else:
-            uptime = 100  # assume up if no checks
-        hourly_data.append({'hour': hour, 'uptime': uptime})
-    return render(request, 'monitor/service_detail.html', {'service': service, 'checks': checks, 'hourly_data': json.dumps(hourly_data)})
+            uptime = 100  # assume up if no checks (can revisit logic later)
+        hourly_data.append({
+            'hour': hour,
+            'uptime': uptime,
+            'hour_label': start.strftime('%H:00'),  # local hour label
+            'start_iso': start.isoformat()
+        })
+    # Pass Python list; template will serialize via json_script for robust embedding
+    return render(request, 'monitor/service_detail.html', {
+        'service': service,
+        'checks': checks,
+        'hourly_data': hourly_data,
+        'has_checks': has_checks
+    })

@@ -21,9 +21,14 @@
                 <h4>График доступности (Последние 24 часа)</h4>
             </div>
             <div class="card-body">
+                {% if has_checks %}
                 <div class="chart-container">
-                    <canvas id="uptimeChart" data-hourly-data="{{ hourly_data|escapejs }}"></canvas>
+                    <canvas id="uptimeChart"></canvas>
                 </div>
+                {{ hourly_data|json_script:'hourly-data-json' }}
+                {% else %}
+                <p>Нет проверок для отображения графика. Выполните проверки сервиса.</p>
+                {% endif %}
             </div>
         </div>
 
