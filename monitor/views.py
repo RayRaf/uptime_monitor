@@ -127,3 +127,15 @@ def service_detail(request, service_id):
         'current_period': period,
         'current_days': days
     })
+
+@login_required
+def delete_service(request, service_id):
+    service = get_object_or_404(Service, id=service_id, created_by=request.user)
+    
+    if request.method == 'POST':
+        service_name = service.name
+        service.delete()
+        messages.success(request, f'Сервис "{service_name}" успешно удален.')
+        return redirect('dashboard')
+    
+    return render(request, 'monitor/delete_service.html', {'service': service})

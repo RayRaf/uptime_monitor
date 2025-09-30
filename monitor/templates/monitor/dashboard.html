@@ -15,10 +15,55 @@
             <div class="col-md-4 mb-4">
                 <div class="card">
                     <div class="card-body">
-                        <h5 class="card-title">{{ service.name }}</h5>
-                        <p class="card-text">{{ service.url }}</p>
-                        <p class="card-text"><small class="text-muted">{{ service.description }}</small></p>
-                        <a href="{% url 'service_detail' service.id %}" class="btn btn-outline-primary">Просмотреть детали</a>
+                        <div class="d-flex align-items-center mb-2">
+                            <img src="{{ service.get_favicon_url }}" 
+                                 alt="Favicon" 
+                                 class="me-2" 
+                                 style="width: 24px; height: 24px;"
+                                 onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSIjZjBmMGYwIi8+CjxwYXRoIGQ9Ik0xMiA4VjE2TTggMTJIMTYiIHN0cm9rZT0iIzk5OTk5OSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPC9zdmc+'">
+                            <h5 class="card-title mb-0">{{ service.name }}</h5>
+                        </div>
+                        
+                        {% with uptime=service.get_uptime_percentage %}
+                        {% if uptime is not None %}
+                        <div class="mb-2">
+                            <small class="text-muted">Uptime: </small>
+                            {% if uptime >= 99 %}
+                                <span class="badge bg-success">{{ uptime }}%</span>
+                            {% elif uptime >= 95 %}
+                                <span class="badge bg-warning">{{ uptime }}%</span>
+                            {% else %}
+                                <span class="badge bg-danger">{{ uptime }}%</span>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        {% endwith %}
+                        
+                        {% with latest_status=service.get_latest_status %}
+                        {% if latest_status is not None %}
+                        <div class="mb-2">
+                            <small class="text-muted">Статус: </small>
+                            {% if latest_status %}
+                                <span class="badge bg-success">
+                                    <i class="bi bi-check-circle"></i> Работает
+                                </span>
+                            {% else %}
+                                <span class="badge bg-danger">
+                                    <i class="bi bi-x-circle"></i> Недоступен
+                                </span>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        {% endwith %}
+                        
+                        <p class="card-text text-truncate">{{ service.url }}</p>
+                        {% if service.description %}
+                        <p class="card-text"><small class="text-muted">{{ service.description|truncatechars:80 }}</small></p>
+                        {% endif %}
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'service_detail' service.id %}" class="btn btn-outline-primary">Просмотреть детали</a>
+                        </div>
                     </div>
                 </div>
             </div>

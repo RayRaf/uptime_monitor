@@ -58,3 +58,11 @@ CSS files are located in `static/monitor/css/`
 JavaScript files are located in `static/monitor/js/`
 Templates are in `monitor/templates/`
 Use `{% load static %}` and `{% static 'monitor/css/style.css' %}` to reference static files in templates.
+
+## Python Environment
+ALWAYS use the virtual environment (.venv) when running Python commands:
+- Use `/Users/ray/Documents/source/uptime_monitor/.venv/bin/python` instead of `python`
+- Use `/Users/ray/Documents/source/uptime_monitor/.venv/bin/pip` instead of `pip`
+- Example: `/Users/ray/Documents/source/uptime_monitor/.venv/bin/python manage.py runserver`
+- Example: `/Users/ray/Documents/source/uptime_monitor/.venv/bin/python manage.py migrate`
+- Example: `/Users/ray/Documents/source/uptime_monitor/.venv/bin/pip install package_name`
