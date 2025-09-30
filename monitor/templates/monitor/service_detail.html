@@ -16,68 +16,93 @@
             </div>
         </div>
 
+        <!-- Current Status Card -->
         <div class="card mb-4">
             <div class="card-header">
-                <h4>График доступности (Последние 24 часа)</h4>
+                <h4>Текущий статус</h4>
+            </div>
+            <div class="card-body text-center">
+                {% if latest_check %}
+                    <div class="status-display">
+                        {% if latest_check.status %}
+                            <span class="status-up">UP</span>
+                        {% else %}
+                            <span class="status-down">DOWN</span>
+                        {% endif %}
+                    </div>
+                    <p class="text-muted mt-2">Последняя проверка: {{ latest_check.timestamp }}</p>
+                    {% if latest_check.response_time %}
+                        <p class="text-muted">Время ответа: {{ latest_check.response_time|floatformat:2 }}с</p>
+                    {% endif %}
+                {% else %}
+                    <div class="status-display">
+                        <span class="status-unknown">UNKNOWN</span>
+                    </div>
+                    <p class="text-muted mt-2">Проверки еще не выполнялись</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Chart Controls and Display -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4>Диаграмма доступности</h4>
+                <div class="chart-controls">
+                    <div class="btn-group" role="group">
+                        <a href="?period=hours" class="btn btn-sm {% if current_period == 'hours' %}btn-primary{% else %}btn-outline-primary{% endif %}">24 часа</a>
+                        <a href="?period=days" class="btn btn-sm {% if current_period == 'days' %}btn-primary{% else %}btn-outline-primary{% endif %}">30 дней</a>
+                        <button type="button" class="btn btn-sm {% if current_period == 'custom' %}btn-primary{% else %}btn-outline-primary{% endif %}" data-bs-toggle="modal" data-bs-target="#customPeriodModal">Произвольный</button>
+                    </div>
+                </div>
             </div>
             <div class="card-body">
                 {% if has_checks %}
                 <div class="chart-container">
                     <canvas id="uptimeChart"></canvas>
                 </div>
-                {{ hourly_data|json_script:'hourly-data-json' }}
+                {{ chart_data|json_script:'chart-data-json' }}
                 {% else %}
-                <p>Нет проверок для отображения графика. Выполните проверки сервиса.</p>
-                {% endif %}
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="card-header">
-                <h4>Последние проверки</h4>
-            </div>
-            <div class="card-body">
-                {% if checks %}
-                <div class="table-responsive">
-                    <table class="table table-striped">
-                        <thead>
-                            <tr>
-                                <th>Время</th>
-                                <th>Статус</th>
-                                <th>Время ответа</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for check in checks %}
-                            <tr>
-                                <td>{{ check.timestamp }}</td>
-                                <td>
-                                    {% if check.status %}
-                                        <span class="badge bg-success">Вверх</span>
-                                    {% else %}
-                                        <span class="badge bg-danger">Вниз</span>
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    {% if check.response_time %}
-                                        {{ check.response_time|floatformat:2 }}с
-                                    {% else %}
-                                        Н/Д
-                                    {% endif %}
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
+                <div class="no-data-message">
+                    <i class="bi bi-graph-up" style="font-size: 3rem; color: #ccc;"></i>
+                    <p class="mt-3 text-muted">Нет данных для отображения диаграммы. Выполните проверки сервиса.</p>
                 </div>
-                {% else %}
-                <p>Проверки еще не выполнялись.</p>
                 {% endif %}
             </div>
         </div>
 
         <div class="mt-3">
             <a href="{% url 'dashboard' %}" class="btn btn-secondary">Назад к панели</a>
+        </div>
+    </div>
+</div>
+
+<!-- Custom Period Modal -->
+<div class="modal fade" id="customPeriodModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Выбрать период</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="get">
+                <div class="modal-body">
+                    <input type="hidden" name="period" value="custom">
+                    <div class="mb-3">
+                        <label for="days" class="form-label">Количество дней:</label>
+                        <select name="days" id="days" class="form-select">
+                            <option value="7" {% if current_days == 7 %}selected{% endif %}>7 дней</option>
+                            <option value="14" {% if current_days == 14 %}selected{% endif %}>14 дней</option>
+                            <option value="30" {% if current_days == 30 %}selected{% endif %}>30 дней</option>
+                            <option value="60" {% if current_days == 60 %}selected{% endif %}>60 дней</option>
+                            <option value="90" {% if current_days == 90 %}selected{% endif %}>90 дней</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Применить</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
